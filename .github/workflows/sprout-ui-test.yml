@@ -1,0 +1,76 @@
+name: Spr0ut UI Test IPA
+
+on:
+  push:
+    branches: ['spr0ut/ui-seed']
+    paths:
+      - 'Spr0utPreview/**'
+      - 'docs/spr0ut-preview/*.svg'
+      - '.github/workflows/sprout-ui-test.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  preview:
+    name: Compile isolated SwiftUI preview
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: false
+          persist-credentials: false
+      - name: Show Xcode version
+        run: xcodebuild -version
+      - name: Compile and package unsigned device IPA
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p build/preview/Payload/Spr0utPreview.app/Previews
+          app=build/preview/Payload/Spr0utPreview.app
+          sdk="$(xcrun --sdk iphoneos --show-sdk-path)"
+          xcrun --sdk iphoneos swiftc -parse-as-library -target arm64-apple-ios17.0 -sdk "$sdk" -module-name Spr0utPreview Spr0utPreview/Spr0utPreviewApp.swift -o "$app/Spr0utPreview"
+          cp docs/spr0ut-preview/*.svg "$app/Previews/"
+          python3 - <<'PY'
+          import plistlib
+          from pathlib import Path
+          app = Path("build/preview/Payload/Spr0utPreview.app")
+          info = {
+              "CFBundleIdentifier": "org.sprout.uipreview",
+              "CFBundleName": "Spr0ut Preview",
+              "CFBundleDisplayName": "Spr0ut Preview",
+              "CFBundleExecutable": "Spr0utPreview",
+              "CFBundlePackageType": "APPL",
+              "CFBundleInfoDictionaryVersion": "6.0",
+              "CFBundleShortVersionString": "0.2",
+              "CFBundleVersion": "1",
+              "CFBundleSupportedPlatforms": ["iPhoneOS"],
+              "MinimumOSVersion": "17.0",
+              "LSRequiresIPhoneOS": True,
+              "UIDeviceFamily": [1, 2],
+              "UILaunchScreen": {},
+              "UIApplicationSceneManifest": {"UIApplicationSupportsMultipleScenes": False},
+              "UISupportedInterfaceOrientations": ["UIInterfaceOrientationPortrait", "UIInterfaceOrientationLandscapeLeft", "UIInterfaceOrientationLandscapeRight"]
+          }
+          with (app / "Info.plist").open("wb") as file:
+              plistlib.dump(info, file)
+          PY
+          plutil -lint "$app/Info.plist"
+          test -x "$app/Spr0utPreview"
+          (cd build/preview && ditto -c -k --keepParent Payload ../Spr0ut-UI-Test.ipa)
+          unzip -t build/Spr0ut-UI-Test.ipa
+      - name: Compile simulator variant
+        shell: bash
+        run: |
+          set -euo pipefail
+          sdk="$(xcrun --sdk iphonesimulator --show-sdk-path)"
+          xcrun --sdk iphonesimulator swiftc -parse-as-library -target "$(uname -m)-apple-ios17.0-simulator" -sdk "$sdk" -module-name Spr0utPreview Spr0utPreview/Spr0utPreviewApp.swift -o "$RUNNER_TEMP/Spr0utPreview-simulator"
+      - name: Upload UI test IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: Spr0ut-UI-Test-IPA
+          path: build/Spr0ut-UI-Test.ipa
+          if-no-files-found: error
+          retention-days: 7
