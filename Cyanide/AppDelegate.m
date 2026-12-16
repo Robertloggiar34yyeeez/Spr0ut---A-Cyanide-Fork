@@ -142,6 +142,11 @@ static dispatch_source_t g_sigterm_source;
     // scrolls past the edge. This is what UIKit's own apps do post-iOS 15.
     UINavigationBarAppearance *nav = [[UINavigationBarAppearance alloc] init];
     [nav configureWithDefaultBackground];
+    UIColor *sproutTint = [UIColor colorNamed:@"AccentColor"] ?: UIColor.systemGreenColor;
+    UINavigationBar.appearance.tintColor = sproutTint;
+    UITabBar.appearance.tintColor = sproutTint;
+    UISwitch.appearance.onTintColor = sproutTint;
+    UIProgressView.appearance.progressTintColor = sproutTint;
     UINavigationBar.appearance.standardAppearance = nav;
     UINavigationBar.appearance.scrollEdgeAppearance = nav;
     UINavigationBar.appearance.compactAppearance = nav;
