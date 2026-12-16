@@ -305,7 +305,7 @@
 				HEADER_SEARCH_PATHS = (
 				);
 				INFOPLIST_FILE = Cyanide/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = Cyanide;
+				INFOPLIST_KEY_CFBundleDisplayName = Spr0ut;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen;
 				INFOPLIST_KEY_UIMainStoryboardFile = Main;
@@ -366,7 +366,7 @@
 				HEADER_SEARCH_PATHS = (
 				);
 				INFOPLIST_FILE = Cyanide/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = Cyanide;
+				INFOPLIST_KEY_CFBundleDisplayName = Spr0ut;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen;
 				INFOPLIST_KEY_UIMainStoryboardFile = Main;
@@ -561,7 +561,7 @@
 				HEADER_SEARCH_PATHS = (
 				);
 				INFOPLIST_FILE = Cyanide/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "Cyanide VPhone";
+				INFOPLIST_KEY_CFBundleDisplayName = "Spr0ut VPhone";
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen;
 				INFOPLIST_KEY_UIMainStoryboardFile = Main;
@@ -684,7 +684,7 @@
 				DEVELOPMENT_TEAM = 7LGY4NE2VM;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = CyanideControls/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "Cyanide Controls";
+				INFOPLIST_KEY_CFBundleDisplayName = "Spr0ut Controls";
 				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -711,7 +711,7 @@
 				DEVELOPMENT_TEAM = 7LGY4NE2VM;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = CyanideControls/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "Cyanide Controls";
+				INFOPLIST_KEY_CFBundleDisplayName = "Spr0ut Controls";
 				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -738,7 +738,7 @@
 				DEVELOPMENT_TEAM = 7LGY4NE2VM;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = CyanideControls/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "Cyanide Controls";
+				INFOPLIST_KEY_CFBundleDisplayName = "Spr0ut Controls";
 				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
