@@ -1,74 +1,83 @@
 name: Spr0ut UI Test IPA
-
+run-name: Spr0ut UI Test · ${{ github.event_name }} · ${{ github.ref_name }}
 on:
   push:
-    branches: ['spr0ut/ui-seed']
+    branches: [main]
+    paths:
+      - 'Spr0utPreview/**'
+      - 'docs/spr0ut-preview/*.svg'
+      - '.github/workflows/sprout-ui-test.yml'
+  pull_request:
     paths:
       - 'Spr0utPreview/**'
       - 'docs/spr0ut-preview/*.svg'
       - '.github/workflows/sprout-ui-test.yml'
   workflow_dispatch:
-
+concurrency:
+  group: sprout-preview-ios-${{ github.event.pull_request.head.ref || github.ref_name }}
+  cancel-in-progress: true
 permissions:
   contents: read
-
 jobs:
-  preview:
-    name: Compile isolated SwiftUI preview
-    runs-on: macos-latest
-    timeout-minutes: 30
+  ios:
+    runs-on: macos-15
+    timeout-minutes: 180
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           submodules: false
           persist-credentials: false
-      - name: Set up Xcode
-        uses: maxim-lobanov/setup-xcode@v1
-        with:
-          xcode-version: latest-stable
-      - name: Show Xcode version
-        run: xcodebuild -version
-      - name: Compile and package unsigned device IPA
+      - name: Select Xcode 26.3 toolchain
+        run: sudo xcode-select --switch /Applications/Xcode_26.3.app/Contents/Developer
+      - name: Verify Apple Silicon runner
+        run: |
+          test "$(uname -m)" = arm64
+          xcodebuild -version
+      - name: Validate Swift syntax and Xcode project
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p build/preview/Payload/Spr0utPreview.app/Previews
-          app=build/preview/Payload/Spr0utPreview.app
-          sdk="$(xcrun --sdk iphoneos --show-sdk-path)"
-          xcrun --sdk iphoneos swiftc -parse-as-library -target arm64-apple-ios17.0 -sdk "$sdk" -module-name Spr0utPreview Spr0utPreview/Spr0utPreviewApp.swift -o "$app/Spr0utPreview"
-          cp docs/spr0ut-preview/*.svg "$app/Previews/"
-          python3 - <<'PY'
-          import plistlib
-          from pathlib import Path
-          app = Path("build/preview/Payload/Spr0utPreview.app")
-          info = {
-              "CFBundleIdentifier": "org.sprout.uipreview",
-              "CFBundleName": "Spr0ut Preview",
-              "CFBundleDisplayName": "Spr0ut Preview",
-              "CFBundleExecutable": "Spr0utPreview",
-              "CFBundlePackageType": "APPL",
-              "CFBundleInfoDictionaryVersion": "6.0",
-              "CFBundleShortVersionString": "0.2",
-              "CFBundleVersion": "1",
-              "CFBundleSupportedPlatforms": ["iPhoneOS"],
-              "MinimumOSVersion": "17.0",
-              "LSRequiresIPhoneOS": True,
-              "UIDeviceFamily": [1, 2],
-              "UILaunchScreen": {},
-              "UIApplicationSceneManifest": {"UIApplicationSupportsMultipleScenes": False},
-              "UISupportedInterfaceOrientations": ["UIInterfaceOrientationPortrait", "UIInterfaceOrientationLandscapeLeft", "UIInterfaceOrientationLandscapeRight"]
-          }
-          with (app / "Info.plist").open("wb") as file:
-              plistlib.dump(info, file)
-          PY
-          plutil -lint "$app/Info.plist"
+          mkdir -p logs Spr0utPreview/Previews
+          cp docs/spr0ut-preview/*.svg Spr0utPreview/Previews/
+          plutil -lint Spr0utPreview/Spr0utPreview.xcodeproj/project.pbxproj
+          xcrun swiftc -frontend -parse Spr0utPreview/Spr0utPreviewApp.swift 2>&1 | tee logs/swift-syntax.txt
+      - name: Archive real iPhone build without signing
+        shell: bash
+        run: |
+          set -euo pipefail
+          xcodebuild -project Spr0utPreview/Spr0utPreview.xcodeproj -scheme Spr0utPreview -configuration Release -destination 'generic/platform=iOS' -archivePath build/Spr0utPreview.xcarchive CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES=YES archive 2>&1 | tee logs/xcodebuild-archive.txt
+      - name: Package unsigned IPA from verified Xcode archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          app=build/Spr0utPreview.xcarchive/Products/Applications/Spr0utPreview.app
+          test -d "$app"
           test -x "$app/Spr0utPreview"
-          (cd build/preview && ditto -c -k --keepParent Payload ../Spr0ut-UI-Test.ipa)
-          unzip -t build/Spr0ut-UI-Test.ipa
-      - name: Upload UI test IPA
-        uses: actions/upload-artifact@v4
+          plutil -lint "$app/Info.plist"
+          for name in miibounce homeslots gameon prysm27 legacy-wifi plampycc musicimport; do
+            test -f "$app/Previews/$name.svg"
+          done
+          mkdir -p build/export build/ipa/Payload
+          ditto "$app" build/ipa/Payload/Spr0utPreview.app
+          (cd build/ipa && ditto -c -k --keepParent Payload ../export/Spr0ut-UI-Test.ipa)
+          unzip -t build/export/Spr0ut-UI-Test.ipa
+      - name: Upload unsigned IPA before tests
+        uses: actions/upload-artifact@v6
         with:
           name: Spr0ut-UI-Test-IPA
-          path: build/Spr0ut-UI-Test.ipa
+          path: build/export/
           if-no-files-found: error
-          retention-days: 7
+          retention-days: 14
+      - name: Compile simulator variant
+        shell: bash
+        run: |
+          set -euo pipefail
+          xcodebuild -project Spr0utPreview/Spr0utPreview.xcodeproj -scheme Spr0utPreview -configuration Debug -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/sprout-simulator" CODE_SIGNING_ALLOWED=NO build 2>&1 | tee logs/xcodebuild-simulator.txt
+      - name: Upload build logs
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: Spr0ut-build-logs
+          path: logs/
+          if-no-files-found: ignore
+          retention-days: 14
