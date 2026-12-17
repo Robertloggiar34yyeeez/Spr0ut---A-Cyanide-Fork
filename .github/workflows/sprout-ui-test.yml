@@ -19,12 +19,11 @@ concurrency:
 permissions:
   contents: read
 jobs:
-  preview-preflight:
-    name: Validate UI assets on Linux
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
+  ios:
+    runs-on: macos-15
+    timeout-minutes: 180
     steps:
-      - name: Confirm runner allocation
+      - name: Confirm macOS runner allocation
         run: uname -a
       - uses: actions/checkout@v5
         with:
@@ -48,16 +47,6 @@ jobs:
           assert Path("Spr0utPreview/Spr0utPreviewApp.swift").is_file()
           print("Standalone UI sources and shared scheme present.")
           PY
-  ios:
-    runs-on: macos-15
-    timeout-minutes: 180
-    steps:
-      - name: Confirm macOS runner allocation
-        run: uname -a
-      - uses: actions/checkout@v5
-        with:
-          submodules: false
-          persist-credentials: false
       - name: Select Xcode 26.3 toolchain
         run: sudo xcode-select --switch /Applications/Xcode_26.3.app/Contents/Developer
       - name: Verify Apple Silicon runner
