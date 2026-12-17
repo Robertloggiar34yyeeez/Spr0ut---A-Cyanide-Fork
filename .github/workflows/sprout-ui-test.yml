@@ -19,10 +19,41 @@ concurrency:
 permissions:
   contents: read
 jobs:
+  preview-preflight:
+    name: Validate UI assets on Linux
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Confirm runner allocation
+        run: uname -a
+      - uses: actions/checkout@v5
+        with:
+          submodules: false
+          persist-credentials: false
+      - name: Validate standalone SVG previews and shared scheme
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+          names = ("miibounce", "homeslots", "gameon", "prysm27", "legacy-wifi", "plampycc", "musicimport")
+          for name in names:
+              path = Path("docs/spr0ut-preview") / (name + ".svg")
+              root = ET.parse(path).getroot()
+              assert root.tag == "{http://www.w3.org/2000/svg}svg", path
+              print("Valid SVG:", path)
+          scheme = Path("Spr0utPreview/Spr0utPreview.xcodeproj/xcshareddata/xcschemes/Spr0utPreview.xcscheme")
+          assert ET.parse(scheme).getroot().tag == "Scheme"
+          assert Path("Spr0utPreview/Spr0utPreviewApp.swift").is_file()
+          print("Standalone UI sources and shared scheme present.")
+          PY
   ios:
     runs-on: macos-15
     timeout-minutes: 180
     steps:
+      - name: Confirm macOS runner allocation
+        run: uname -a
       - uses: actions/checkout@v5
         with:
           submodules: false
