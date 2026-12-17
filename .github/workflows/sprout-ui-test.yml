@@ -1,0 +1,103 @@
+name: Spr0ut UI Test IPA
+run-name: Spr0ut UI Test · ${{ github.event_name }} · ${{ github.ref_name }}
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'Spr0utPreview/**'
+      - 'docs/spr0ut-preview/*.svg'
+      - '.github/workflows/sprout-ui-test.yml'
+  pull_request:
+    paths:
+      - 'Spr0utPreview/**'
+      - 'docs/spr0ut-preview/*.svg'
+      - '.github/workflows/sprout-ui-test.yml'
+  workflow_dispatch:
+concurrency:
+  group: sprout-preview-ios-${{ github.event.pull_request.head.ref || github.ref_name }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  ios:
+    runs-on: macos-15
+    timeout-minutes: 180
+    steps:
+      - name: Confirm macOS runner allocation
+        run: uname -a
+      - uses: actions/checkout@v5
+        with:
+          submodules: false
+          persist-credentials: false
+      - name: Validate standalone SVG previews and shared scheme
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+          names = ("miibounce", "homeslots", "gameon", "prysm27", "legacy-wifi", "plampycc", "musicimport")
+          for name in names:
+              path = Path("docs/spr0ut-preview") / (name + ".svg")
+              root = ET.parse(path).getroot()
+              assert root.tag == "{http://www.w3.org/2000/svg}svg", path
+              print("Valid SVG:", path)
+          scheme = Path("Spr0utPreview/Spr0utPreview.xcodeproj/xcshareddata/xcschemes/Spr0utPreview.xcscheme")
+          assert ET.parse(scheme).getroot().tag == "Scheme"
+          assert Path("Spr0utPreview/Spr0utPreviewApp.swift").is_file()
+          print("Standalone UI sources and shared scheme present.")
+          PY
+      - name: Select Xcode 26.3 toolchain
+        run: sudo xcode-select --switch /Applications/Xcode_26.3.app/Contents/Developer
+      - name: Verify Apple Silicon runner
+        run: |
+          test "$(uname -m)" = arm64
+          xcodebuild -version
+      - name: Validate Swift syntax and Xcode project
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p logs Spr0utPreview/Previews
+          cp docs/spr0ut-preview/*.svg Spr0utPreview/Previews/
+          plutil -lint Spr0utPreview/Spr0utPreview.xcodeproj/project.pbxproj
+          xcrun swiftc -frontend -parse Spr0utPreview/Spr0utPreviewApp.swift 2>&1 | tee logs/swift-syntax.txt
+      - name: Archive real iPhone build without signing
+        shell: bash
+        run: |
+          set -euo pipefail
+          xcodebuild -project Spr0utPreview/Spr0utPreview.xcodeproj -scheme Spr0utPreview -configuration Release -destination 'generic/platform=iOS' -archivePath build/Spr0utPreview.xcarchive CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES=YES archive 2>&1 | tee logs/xcodebuild-archive.txt
+      - name: Package unsigned IPA from verified Xcode archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          app=build/Spr0utPreview.xcarchive/Products/Applications/Spr0utPreview.app
+          test -d "$app"
+          test -x "$app/Spr0utPreview"
+          plutil -lint "$app/Info.plist"
+          for name in miibounce homeslots gameon prysm27 legacy-wifi plampycc musicimport; do
+            test -f "$app/Previews/$name.svg"
+          done
+          mkdir -p build/export build/ipa/Payload
+          ditto "$app" build/ipa/Payload/Spr0utPreview.app
+          (cd build/ipa && ditto -c -k --keepParent Payload ../export/Spr0ut-UI-Test.ipa)
+          unzip -t build/export/Spr0ut-UI-Test.ipa
+      - name: Upload unsigned IPA before tests
+        uses: actions/upload-artifact@v6
+        with:
+          name: Spr0ut-UI-Test-IPA
+          path: build/export/
+          if-no-files-found: error
+          retention-days: 14
+      - name: Compile simulator variant
+        shell: bash
+        run: |
+          set -euo pipefail
+          xcodebuild -project Spr0utPreview/Spr0utPreview.xcodeproj -scheme Spr0utPreview -configuration Debug -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/sprout-simulator" CODE_SIGNING_ALLOWED=NO build 2>&1 | tee logs/xcodebuild-simulator.txt
+      - name: Upload build logs
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: Spr0ut-build-logs
+          path: logs/
+          if-no-files-found: ignore
+          retention-days: 14

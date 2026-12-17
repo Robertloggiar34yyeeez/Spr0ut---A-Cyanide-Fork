@@ -1,0 +1,27 @@
+// !$*UTF8*$!
+{
+ archiveVersion = 1;
+ classes = {};
+ objectVersion = 56;
+ objects = {
+  000000000000000000000001 = {isa = PBXProject; attributes = {LastSwiftUpdateCheck = 2630; LastUpgradeCheck = 2630;}; buildConfigurationList = 00000000000000000000000D; compatibilityVersion = "Xcode 14.0"; developmentRegion = en; hasScannedForEncodings = 0; knownRegions = (en, Base); mainGroup = 000000000000000000000002; productRefGroup = 000000000000000000000003; projectDirPath = ""; projectRoot = ""; targets = (00000000000000000000000C,);};
+  000000000000000000000002 = {isa = PBXGroup; children = (000000000000000000000004, 000000000000000000000005, 000000000000000000000003,); sourceTree = "<group>";};
+  000000000000000000000003 = {isa = PBXGroup; children = (000000000000000000000006,); name = Products; sourceTree = "<group>";};
+  000000000000000000000004 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Spr0utPreviewApp.swift; sourceTree = "<group>";};
+  000000000000000000000005 = {isa = PBXFileReference; lastKnownFileType = folder; path = Previews; sourceTree = "<group>";};
+  000000000000000000000006 = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Spr0utPreview.app; sourceTree = BUILT_PRODUCTS_DIR;};
+  000000000000000000000007 = {isa = PBXBuildFile; fileRef = 000000000000000000000004;};
+  000000000000000000000008 = {isa = PBXBuildFile; fileRef = 000000000000000000000005;};
+  000000000000000000000009 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (000000000000000000000007,); runOnlyForDeploymentPostprocessing = 0;};
+  00000000000000000000000A = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (000000000000000000000008,); runOnlyForDeploymentPostprocessing = 0;};
+  00000000000000000000000B = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0;};
+  00000000000000000000000C = {isa = PBXNativeTarget; buildConfigurationList = 00000000000000000000000E; buildPhases = (000000000000000000000009, 00000000000000000000000B, 00000000000000000000000A,); buildRules = (); dependencies = (); name = Spr0utPreview; productName = Spr0utPreview; productReference = 000000000000000000000006; productType = "com.apple.product-type.application";};
+  00000000000000000000000D = {isa = XCConfigurationList; buildConfigurations = (00000000000000000000000F, 000000000000000000000010,); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release;};
+  00000000000000000000000E = {isa = XCConfigurationList; buildConfigurations = (000000000000000000000011, 000000000000000000000012,); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release;};
+  00000000000000000000000F = {isa = XCBuildConfiguration; buildSettings = {ALWAYS_SEARCH_USER_PATHS = NO; CLANG_ENABLE_MODULES = YES; IPHONEOS_DEPLOYMENT_TARGET = 17.0; SDKROOT = iphoneos; SWIFT_VERSION = 5.0; SWIFT_OPTIMIZATION_LEVEL = "-Onone";}; name = Debug;};
+  000000000000000000000010 = {isa = XCBuildConfiguration; buildSettings = {ALWAYS_SEARCH_USER_PATHS = NO; CLANG_ENABLE_MODULES = YES; IPHONEOS_DEPLOYMENT_TARGET = 17.0; SDKROOT = iphoneos; SWIFT_VERSION = 5.0; SWIFT_COMPILATION_MODE = wholemodule; SWIFT_OPTIMIZATION_LEVEL = "-O";}; name = Release;};
+  000000000000000000000011 = {isa = XCBuildConfiguration; buildSettings = {CODE_SIGN_STYLE = Automatic; GENERATE_INFOPLIST_FILE = YES; INFOPLIST_KEY_CFBundleDisplayName = "Spr0ut Preview"; INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES; INFOPLIST_KEY_UILaunchScreen_Generation = YES; INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"; INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"; PRODUCT_BUNDLE_IDENTIFIER = org.sprout.uipreview; PRODUCT_NAME = Spr0utPreview; CURRENT_PROJECT_VERSION = 1; MARKETING_VERSION = 0.2; TARGETED_DEVICE_FAMILY = "1,2"; LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks"; SKIP_INSTALL = NO; SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";}; name = Debug;};
+  000000000000000000000012 = {isa = XCBuildConfiguration; buildSettings = {CODE_SIGN_STYLE = Automatic; GENERATE_INFOPLIST_FILE = YES; INFOPLIST_KEY_CFBundleDisplayName = "Spr0ut Preview"; INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES; INFOPLIST_KEY_UILaunchScreen_Generation = YES; INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"; INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"; PRODUCT_BUNDLE_IDENTIFIER = org.sprout.uipreview; PRODUCT_NAME = Spr0utPreview; CURRENT_PROJECT_VERSION = 1; MARKETING_VERSION = 0.2; TARGETED_DEVICE_FAMILY = "1,2"; LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks"; SKIP_INSTALL = NO; SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";}; name = Release;};
+ };
+ rootObject = 000000000000000000000001;
+}

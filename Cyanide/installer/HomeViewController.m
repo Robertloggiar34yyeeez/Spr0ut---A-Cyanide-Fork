@@ -33,7 +33,7 @@ static const CGFloat kMargin = 20.0;
     self.view.backgroundColor = UIColor.systemGroupedBackgroundColor;
     self.navigationItem.largeTitleDisplayMode = UINavigationItemLargeTitleDisplayModeAlways;
     self.navigationController.navigationBar.prefersLargeTitles = YES;
-    self.navigationItem.title = @"Cyanide";
+    self.navigationItem.title = @"Spr0ut";
 
     self.scrollView = [[UIScrollView alloc] init];
     self.scrollView.translatesAutoresizingMaskIntoConstraints = NO;
@@ -206,8 +206,8 @@ static const CGFloat kMargin = 20.0;
 
     CAGradientLayer *grad = [CAGradientLayer layer];
     grad.colors = @[
-        (id)[UIColor colorWithRed:0.0 green:0.72 blue:0.84 alpha:1.0].CGColor,
-        (id)[UIColor colorWithRed:0.0 green:0.50 blue:0.90 alpha:1.0].CGColor,
+        (id)[UIColor colorWithRed:0.06 green:0.48 blue:0.28 alpha:1.0].CGColor,
+        (id)[UIColor colorWithRed:0.03 green:0.27 blue:0.16 alpha:1.0].CGColor,
     ];
     grad.startPoint = CGPointMake(0.0, 0.0);
     grad.endPoint = CGPointMake(1.0, 1.0);
